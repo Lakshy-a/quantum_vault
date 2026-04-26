@@ -2,23 +2,29 @@
 import React, { useState, useCallback } from 'react';
 
 // Reusable hover wrapper for any element
-interface HoverProps extends React.HTMLAttributes<HTMLElement> {
+type HoverProps<T extends React.ElementType> = {
   base?: React.CSSProperties;
   hover?: React.CSSProperties;
-  as?: React.ElementType;
+  as?: T;
   children: React.ReactNode;
-}
+} & React.ComponentPropsWithoutRef<T>;
 
-export function Hv({
+export function Hv<T extends React.ElementType = 'div'>({
   base = {},
   hover = {},
   children,
   style,
-  as = 'div',
+  as,
   ...rest
-}: HoverProps) {
+}: {
+  base?: React.CSSProperties;
+  hover?: React.CSSProperties;
+  as?: T;
+  children: React.ReactNode;
+} & React.ComponentPropsWithoutRef<T>) {
   const [hovered, setHovered] = useState(false);
-  const Tag: React.ElementType = as;
+
+  const Tag = as || 'div';
 
   return (
     <Tag
@@ -26,15 +32,15 @@ export function Hv({
         ...base,
         ...(hovered ? hover : {}),
         ...style,
-        transition: 'all .2s ease'
+        transition: 'all .2s ease',
       }}
-      onMouseEnter={(e: React.MouseEvent) => {
+      onMouseEnter={(e: React.MouseEvent<any>) => {
         setHovered(true);
-        rest.onMouseEnter?.(e);
+        (rest as any).onMouseEnter?.(e);
       }}
-      onMouseLeave={(e: React.MouseEvent) => {
+      onMouseLeave={(e: React.MouseEvent<any>) => {
         setHovered(false);
-        rest.onMouseLeave?.(e);
+        (rest as any).onMouseLeave?.(e);
       }}
       {...rest}
     >
